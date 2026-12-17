@@ -36,8 +36,13 @@ def _after_start(runtime, window):
     except Exception:
         pass
     try:
-        if runtime._core.settings["window"].get("x") is None or runtime._core.settings["window"].get("y") is None:
+        geo = runtime._core.settings.get("window", {})
+        if geo.get("x") is None or geo.get("y") is None:
             runtime.place_bottom_right()
+        else:
+            # pywebview 建窗时对无边框窗的尺寸换算会少一圈，这里按保存的逻辑尺寸再校一次
+            window.move(int(geo["x"]), int(geo["y"]))
+            window.resize(int(geo.get("width") or 640), int(geo.get("height") or 440))
     except Exception:
         pass
 
@@ -63,8 +68,8 @@ def main() -> int:
     height = int(geo.get("height") or 440)
     x, y = geo.get("x"), geo.get("y")
 
-    webview.settings["DRAG_REGION_SELECTOR"] = ".pywebview-drag-region"
-    webview.settings["DRAG_REGION_DIRECT_TARGET_ONLY"] = True
+    # 拖动由我们自己的 js_api 处理（pywebview 自带的拖动在透明窗上不可靠）
+    webview.settings["DRAG_REGION_SELECTOR"] = ".dsh-no-drag-region"
 
     icon = ROOT / "assets" / "xiao72.ico"
     window = webview.create_window(

@@ -581,7 +581,13 @@
 
   let savePending = false;
   document.querySelectorAll('.pywebview-drag-region').forEach((n) => {
-    n.addEventListener('mousedown', () => { savePending = true; });
+    n.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      savePending = true;
+      if (window.pywebview && window.pywebview.api) {
+        window.pywebview.api.start_drag();
+      }
+    });
   });
   document.querySelectorAll('.rz').forEach((h) => {
     h.addEventListener('mousedown', (e) => {

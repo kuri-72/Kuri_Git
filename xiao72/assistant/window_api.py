@@ -96,6 +96,32 @@ class AssistantRuntime:
             pass
 
     # ------------------------------------------------------------ js_api
+    def start_drag(self) -> dict:
+        threading.Thread(target=self._drag_loop, daemon=True).start()
+        return {"ok": True}
+
+    def _drag_loop(self) -> None:
+        hwnd = self._hwnd()
+        if hwnd is None:
+            return
+        try:
+            u = _user32()
+            rect = _RECT()
+            u.GetWindowRect(hwnd, ctypes.byref(rect))
+            pt = _POINT()
+            u.GetCursorPos(ctypes.byref(pt))
+            sx, sy = pt.x, pt.y
+            x0, y0 = rect.left, rect.top
+            while u.GetAsyncKeyState(0x01) & 0x8000:
+                u.GetCursorPos(ctypes.byref(pt))
+                dx, dy = pt.x - sx, pt.y - sy
+                u.SetWindowPos(hwnd, 0, int(x0 + dx), int(y0 + dy), 0, 0,
+                               0x0001 | 0x0004 | 0x0010)  # NOSIZE|NOZORDER|NOACTIVATE
+                time.sleep(0.008)
+            self._save_geometry()
+        except Exception:
+            pass
+
     def start_resize(self, edge: str) -> dict:
         edge = str(edge or "")[:2]
         threading.Thread(target=self._resize_loop, args=(edge,), daemon=True).start()
