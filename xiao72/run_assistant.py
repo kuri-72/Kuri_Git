@@ -45,6 +45,10 @@ def _after_start(runtime, window):
             window.resize(int(geo.get("width") or 640), int(geo.get("height") or 440))
     except Exception:
         pass
+    try:
+        runtime.apply_frame_style()
+    except Exception:
+        pass
 
 
 def main() -> int:

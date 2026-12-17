@@ -3,7 +3,7 @@
   --accent: #ff5555;
   --fg: #ececf1;
   --fg-dim: rgba(236, 236, 241, .55);
-  --bg: rgba(17, 18, 24, .78);
+  --bg: rgb(17, 18, 24);
   --line: rgba(255, 255, 255, .10);
 }
 * { box-sizing: border-box; }
@@ -27,7 +27,6 @@ body {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 12px 44px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .09);
-  backdrop-filter: blur(22px) saturate(1.15);
 }
 
 /* ---------------- header ---------------- */
@@ -238,11 +237,11 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 
 /* ---------------- resize handles ---------------- */
 .rz { position: absolute; z-index: 30; }
-.rz.n  { top: 0; left: 10px; right: 10px; height: 6px; cursor: n-resize; }
-.rz.s  { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: s-resize; }
-.rz.e  { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: e-resize; }
-.rz.w  { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: w-resize; }
-.rz.ne { top: 0; right: 0; width: 14px; height: 14px; cursor: ne-resize; }
-.rz.nw { top: 0; left: 0; width: 14px; height: 14px; cursor: nw-resize; }
-.rz.se { bottom: 0; right: 0; width: 14px; height: 14px; cursor: se-resize; }
-.rz.sw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: sw-resize; }
+.rz.n  { top: 0; left: 12px; right: 12px; height: 8px; cursor: n-resize; }
+.rz.s  { bottom: 0; left: 12px; right: 12px; height: 8px; cursor: s-resize; }
+.rz.e  { right: 0; top: 12px; bottom: 12px; width: 8px; cursor: e-resize; }
+.rz.w  { left: 0; top: 12px; bottom: 12px; width: 8px; cursor: w-resize; }
+.rz.ne { top: 0; right: 0; width: 20px; height: 20px; cursor: ne-resize; }
+.rz.nw { top: 0; left: 0; width: 20px; height: 20px; cursor: nw-resize; }
+.rz.se { bottom: 0; right: 0; width: 20px; height: 20px; cursor: se-resize; }
+.rz.sw { bottom: 0; left: 0; width: 20px; height: 20px; cursor: sw-resize; }

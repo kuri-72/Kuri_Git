@@ -18,6 +18,7 @@ DEFAULTS = {
     "output_device": "",
     # 界面
     "font_tier": 2,
+    "window_alpha": 0.82,            # 窗口不透明度（0.5~1.0）
     "window": {"x": None, "y": None, "width": 640, "height": 440},
     # 录音
     "silence_end_ms": 900,
@@ -92,6 +93,10 @@ def load() -> dict:
     data["tts_volume"] = _clamp(_as_int(data.get("tts_volume"), 0), -50, 50)
     data["font_tier"] = _clamp(_as_int(data.get("font_tier"), DEFAULTS["font_tier"]),
                                0, len(FONT_TIERS) - 1)
+    try:
+        data["window_alpha"] = _clamp(float(data.get("window_alpha", 0.82)), 0.5, 1.0)
+    except Exception:
+        data["window_alpha"] = 0.82
     data["tts_fallback"] = bool(data.get("tts_fallback"))
     data["output_device"] = str(data.get("output_device") or "")
     data["silence_end_ms"] = _clamp(_as_int(data.get("silence_end_ms"), 900), 400, 3000)
@@ -132,6 +137,11 @@ def save(patch: dict) -> dict:
     if "font_tier" in patch:
         data["font_tier"] = _clamp(_as_int(patch.get("font_tier"), data["font_tier"]),
                                    0, len(FONT_TIERS) - 1)
+    if "window_alpha" in patch:
+        try:
+            data["window_alpha"] = _clamp(float(patch["window_alpha"]), 0.5, 1.0)
+        except Exception:
+            pass
     if "silence_end_ms" in patch:
         data["silence_end_ms"] = _clamp(_as_int(patch.get("silence_end_ms"), data["silence_end_ms"]),
                                         400, 3000)

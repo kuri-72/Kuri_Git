@@ -193,7 +193,7 @@ while (1) {
 - **启动**：`python run_assistant.py`，或桌面快捷方式「小72助手」，或 `run_assistant.bat`（带控制台，排错用）
 - **用法**：按住 **方向键下 + 方向键右** 说话，松开任意一个键结束；松手后本地识别 → DeepSeek 流式回答 → edge 语音播报
 - **窗口**：透明无边框、置顶、默认右下角；拖标题栏移动，拖四边/四角缩放；`A−` / `A+` 调字号
-- **设置**（⚙）：输出设备（默认跟随系统当前设备）、音色、语速、音量、字号、热键；设置存 `%LOCALAPPDATA%\xiao72\assistant.json`
+- **设置**（⚙）：输出设备（默认跟随系统当前设备）、音色、语速、音量、字号、窗口不透明度（默认 82%）、热键；设置存 `%LOCALAPPDATA%\xiao72\assistant.json`
 - **逐字放大**：播报中的字放大到 1.15 倍，读过后在 5 个字内平滑回落到 1 倍
 - **历史**：问答全部显示并保留在 `%LOCALAPPDATA%\xiao72\assistant_history.json`，⚙ 里可清空
 - **TTS 引擎**：接口在 `assistant/tts_engines.py`，edge 常驻、sapi 兜底；以后换自己的离线模型，只需新增一个 `synthesize(text) -> TtsAudio` 的引擎

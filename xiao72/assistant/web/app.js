@@ -117,6 +117,9 @@
     $('voice').value = s.tts_voice || '';
     $('outputDevice').value = s.output_device || '';
     $('fontTier').value = String(s.font_tier || 0);
+    const alphaPct = Math.round((s.window_alpha == null ? 0.82 : Number(s.window_alpha)) * 100);
+    $('alpha').value = alphaPct;
+    $('alphaVal').textContent = alphaPct + '%';
     $('rate').value = s.tts_rate;
     $('rateVal').textContent = fmtPct(s.tts_rate);
     $('vol').value = s.tts_volume;
@@ -426,6 +429,8 @@
   $('outputDevice').addEventListener('change', (e) => saveSettings({ output_device: e.target.value }));
   $('fontTier').addEventListener('change', (e) => applyFontTier(Number(e.target.value), true));
   $('ttsFallback').addEventListener('change', (e) => saveSettings({ tts_fallback: e.target.checked }));
+  $('alpha').addEventListener('input', (e) => { $('alphaVal').textContent = e.target.value + '%'; });
+  $('alpha').addEventListener('change', (e) => saveSettings({ window_alpha: Number(e.target.value) / 100 }));
   $('rate').addEventListener('input', (e) => { $('rateVal').textContent = fmtPct(e.target.value); });
   $('rate').addEventListener('change', (e) => saveSettings({ tts_rate: Number(e.target.value) }));
   $('vol').addEventListener('input', (e) => { $('volVal').textContent = fmtPct(e.target.value); });

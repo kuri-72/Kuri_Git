@@ -29,9 +29,22 @@ def _user32():
                                    ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint]
         u.SystemParametersInfoW.argtypes = [ctypes.c_uint, ctypes.c_uint,
                                             ctypes.c_void_p, ctypes.c_uint]
+        u.GetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        u.GetWindowLongW.restype = ctypes.c_long
+        u.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
+        u.SetLayeredWindowAttributes.argtypes = [ctypes.c_void_p, ctypes.c_ulong,
+                                                 ctypes.c_ubyte, ctypes.c_ulong]
+        u.CreateRoundRectRgn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                         ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        u.CreateRoundRectRgn.restype = ctypes.c_void_p
+        u.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
     except Exception:
         pass
     return u
+
+
+CORNER_RADIUS_CSS = 18
+WINDOW_ALPHA = 0.82
 
 
 class AssistantRuntime:
@@ -42,6 +55,43 @@ class AssistantRuntime:
     # ------------------------------------------------------------ 窗口
     def attach_window(self, window) -> None:
         self._window = window
+
+    def apply_frame_style(self) -> None:
+        """圆角 + 整窗半透明。
+
+        pywebview 的 WebView2 透明只做到「不画背景」，页面里的 rgba 会被
+        拍平到黑底上（看起来不透明），所以这里改成窗口级 alpha + 圆角裁剪。
+        """
+        hwnd = self._hwnd()
+        if hwnd is None:
+            return
+        try:
+            u = _user32()
+            GWL_EXSTYLE = -20
+            WS_EX_LAYERED = 0x80000
+            LWA_ALPHA = 0x2
+            ex = u.GetWindowLongW(hwnd, GWL_EXSTYLE)
+            u.SetWindowLongW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED)
+            alpha = float(self._core.settings.get("window_alpha", WINDOW_ALPHA))
+            alpha = max(0.5, min(1.0, alpha))
+            u.SetLayeredWindowAttributes(hwnd, 0, int(round(255 * alpha)), LWA_ALPHA)
+            self._apply_round_region(hwnd)
+        except Exception:
+            pass
+
+    def _apply_round_region(self, hwnd) -> None:
+        try:
+            u = _user32()
+            rect = _RECT()
+            u.GetWindowRect(hwnd, ctypes.byref(rect))
+            w = max(1, rect.right - rect.left)
+            h = max(1, rect.bottom - rect.top)
+            radius = int(round(CORNER_RADIUS_CSS * self._scale(hwnd)))
+            rgn = u.CreateRoundRectRgn(0, 0, w + 1, h + 1, radius * 2, radius * 2)
+            if rgn:
+                u.SetWindowRgn(hwnd, rgn, True)
+        except Exception:
+            pass
 
     def _hwnd(self):
         w = self._window
@@ -156,6 +206,7 @@ class AssistantRuntime:
                     y = y1 - nh
                     h = nh
                 u.SetWindowPos(hwnd, 0, int(x), int(y), int(w), int(h), 0x0004 | 0x0010)
+                self._apply_round_region(hwnd)
                 time.sleep(0.008)
             self._save_geometry()
         except Exception:
@@ -212,6 +263,8 @@ class AssistantRuntime:
 
     def apply_settings(self, patch: dict) -> dict:
         data = self._core.apply_settings(patch)
+        if "window_alpha" in patch:
+            self.apply_frame_style()
         try:
             self._core.bus.publish({"t": "payload", "payload": self.settings_payload()})
         except Exception:
