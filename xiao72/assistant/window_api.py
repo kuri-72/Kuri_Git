@@ -34,17 +34,11 @@ def _user32():
         u.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
         u.SetLayeredWindowAttributes.argtypes = [ctypes.c_void_p, ctypes.c_ulong,
                                                  ctypes.c_ubyte, ctypes.c_ulong]
-        u.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
-        gdi32 = ctypes.windll.gdi32
-        gdi32.CreateRoundRectRgn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int,
-                                             ctypes.c_int, ctypes.c_int, ctypes.c_int]
-        gdi32.CreateRoundRectRgn.restype = ctypes.c_void_p
     except Exception:
         pass
     return u
 
 
-CORNER_RADIUS_CSS = 18
 WINDOW_ALPHA = 0.82
 
 
@@ -58,11 +52,7 @@ class AssistantRuntime:
         self._window = window
 
     def apply_frame_style(self) -> None:
-        """圆角 + 整窗半透明。
-
-        pywebview 的 WebView2 透明只做到「不画背景」，页面里的 rgba 会被
-        拍平到黑底上（看起来不透明），所以这里改成窗口级 alpha + 圆角裁剪。
-        """
+        """整窗半透明（不做圆角：WebView2 子窗不跟随窗口区域裁剪，圆角外会残留方角）。"""
         hwnd = self._hwnd()
         if hwnd is None:
             return
@@ -76,7 +66,6 @@ class AssistantRuntime:
             alpha = float(self._core.settings.get("window_alpha", WINDOW_ALPHA))
             alpha = max(0.5, min(1.0, alpha))
             u.SetLayeredWindowAttributes(hwnd, 0, int(round(255 * alpha)), LWA_ALPHA)
-            self._apply_round_region(hwnd)
         except Exception:
             pass
 
@@ -102,21 +91,6 @@ class AssistantRuntime:
                 form.Invoke(Action(apply))
             else:
                 apply()
-        except Exception:
-            pass
-
-    def _apply_round_region(self, hwnd) -> None:
-        try:
-            u = _user32()
-            rect = _RECT()
-            u.GetWindowRect(hwnd, ctypes.byref(rect))
-            w = max(1, rect.right - rect.left)
-            h = max(1, rect.bottom - rect.top)
-            radius = int(round(CORNER_RADIUS_CSS * self._scale(hwnd)))
-            rgn = ctypes.windll.gdi32.CreateRoundRectRgn(
-                0, 0, w + 1, h + 1, radius * 2, radius * 2)
-            if rgn:
-                u.SetWindowRgn(hwnd, rgn, True)
         except Exception:
             pass
 
@@ -233,7 +207,6 @@ class AssistantRuntime:
                     y = y1 - nh
                     h = nh
                 u.SetWindowPos(hwnd, 0, int(x), int(y), int(w), int(h), 0x0004 | 0x0010)
-                self._apply_round_region(hwnd)
                 time.sleep(0.008)
             self._save_geometry()
         except Exception:
