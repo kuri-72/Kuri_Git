@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小72</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-state="idle">
+<div id="app">
+
+  <header class="bar">
+    <div class="brand pywebview-drag-region">小72</div>
+    <div class="status">
+      <span class="dot"></span>
+      <span id="statusText">按住 ↓ + → 说话</span>
+    </div>
+    <span class="lvl"><i id="lvlFill"></i></span>
+    <div class="drag pywebview-drag-region"></div>
+    <button class="tb" id="fontDec" title="字号减小">A−</button>
+    <button class="tb" id="fontInc" title="字号增大">A+</button>
+    <button class="tb" id="gear" title="设置">⚙</button>
+    <button class="tb" id="closeBtn" title="关闭">✕</button>
+  </header>
+
+  <main class="chat" id="chat">
+  </main>
+
+  <div class="empty" id="empty">
+    <div class="empty-title">按住 <b id="emptyHotkey">↓ + →</b> 说话</div>
+    <div class="empty-sub">松开任意一个键结束</div>
+  </div>
+
+  <div class="jump" id="jump">回到底部</div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h3>设置</h3>
+      <button class="tb" id="closeDrawer" title="关闭设置">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label>输出设备</label>
+        <select id="outputDevice"></select>
+      </div>
+      <div class="field">
+        <label>音色</label>
+        <select id="voice"></select>
+      </div>
+      <div class="field">
+        <label>语速 <b id="rateVal">+0%</b></label>
+        <input type="range" id="rate" min="-50" max="100" step="5" value="0">
+      </div>
+      <div class="field">
+        <label>音量 <b id="volVal">+0%</b></label>
+        <input type="range" id="vol" min="-50" max="50" step="5" value="0">
+      </div>
+      <div class="field">
+        <label>字号</label>
+        <select id="fontTier"></select>
+      </div>
+      <div class="field row">
+        <label for="ttsFallback">断网时用系统语音兜底</label>
+        <input type="checkbox" id="ttsFallback">
+      </div>
+      <div class="field">
+        <label>热键</label>
+        <div class="hotkey-row">
+          <span id="hotkeyLabel">↓ + →</span>
+          <button class="btn" id="hotkeyBtn">重新设置</button>
+        </div>
+      </div>
+      <button class="btn danger" id="clearBtn">清空对话</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- 拖拽缩放边 -->
+  <div class="rz n" data-edge="n"></div>
+  <div class="rz s" data-edge="s"></div>
+  <div class="rz e" data-edge="e"></div>
+  <div class="rz w" data-edge="w"></div>
+  <div class="rz ne" data-edge="ne"></div>
+  <div class="rz nw" data-edge="nw"></div>
+  <div class="rz se" data-edge="se"></div>
+  <div class="rz sw" data-edge="sw"></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
