@@ -46,6 +46,10 @@ def _after_start(runtime, window):
     except Exception:
         pass
     try:
+        runtime.paint_form_dark()
+    except Exception:
+        pass
+    try:
         runtime.apply_frame_style()
     except Exception:
         pass

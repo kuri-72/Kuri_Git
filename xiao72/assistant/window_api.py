@@ -34,10 +34,11 @@ def _user32():
         u.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
         u.SetLayeredWindowAttributes.argtypes = [ctypes.c_void_p, ctypes.c_ulong,
                                                  ctypes.c_ubyte, ctypes.c_ulong]
-        u.CreateRoundRectRgn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int,
-                                         ctypes.c_int, ctypes.c_int, ctypes.c_int]
-        u.CreateRoundRectRgn.restype = ctypes.c_void_p
         u.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
+        gdi32 = ctypes.windll.gdi32
+        gdi32.CreateRoundRectRgn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                             ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        gdi32.CreateRoundRectRgn.restype = ctypes.c_void_p
     except Exception:
         pass
     return u
@@ -79,6 +80,31 @@ class AssistantRuntime:
         except Exception:
             pass
 
+    def paint_form_dark(self) -> None:
+        """把 WinForms 窗体底色也设成面板色，避免页面圆角外露出灰底。"""
+        w = self._window
+        if w is None:
+            return
+        try:
+            import clr  # noqa: F401
+            from System import Action
+            from System.Drawing import Color
+
+            form = w.native
+
+            def apply():
+                try:
+                    form.BackColor = Color.FromArgb(17, 18, 24)
+                except Exception:
+                    pass
+
+            if form.InvokeRequired:
+                form.Invoke(Action(apply))
+            else:
+                apply()
+        except Exception:
+            pass
+
     def _apply_round_region(self, hwnd) -> None:
         try:
             u = _user32()
@@ -87,7 +113,8 @@ class AssistantRuntime:
             w = max(1, rect.right - rect.left)
             h = max(1, rect.bottom - rect.top)
             radius = int(round(CORNER_RADIUS_CSS * self._scale(hwnd)))
-            rgn = u.CreateRoundRectRgn(0, 0, w + 1, h + 1, radius * 2, radius * 2)
+            rgn = ctypes.windll.gdi32.CreateRoundRectRgn(
+                0, 0, w + 1, h + 1, radius * 2, radius * 2)
             if rgn:
                 u.SetWindowRgn(hwnd, rgn, True)
         except Exception:
